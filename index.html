@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Billing System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+/* ================================================================= */
+/* ======================= GLOBAL CSS ============================== */
+/* ================================================================= */
+
+:root {
+    --primary: #ff6b6b;
+    --primary-dark: #ff4757;
+    --primary-light: #ff8787;
+    --secondary: #1e90ff;
+    --secondary-dark: #3742fa;
+    --accent: #ffa502;
+    --dark: #2f3542;
+    --darker: #1e272e;
+    --light: #f1f2f6;
+    --gray: #a4b0be;
+    --success: #2ed573;
+    --warning: #ffa502;
+    --danger: #ff4757;
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+    --shadow-md: 0 5px 20px rgba(0,0,0,0.1);
+    --shadow-sm: 0 2px 10px rgba(0,0,0,0.05);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --transition: all 0.3s ease;
+}
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: var(--dark);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ======================= TOP BAR ============================ */
+.top-bar { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 20px 40px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    color: var(--dark); 
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 30px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.top-bar h1 { 
+    font-size: 28px; 
+    font-weight: 700;
+    background: linear-gradient(to right, #ff6b6b, #1e90ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.top-buttons { display: flex; gap: 15px; }
+
+.menu-btn {
+    padding: 12px 24px; 
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border: none; 
+    border-radius: 50px; 
+    cursor: pointer; 
+    font-weight: 600;
+    transition: var(--transition);
+    display: flex; 
+    align-items: center; 
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+}
+.menu-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.menu-btn:nth-child(2) {
+    background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+}
+.menu-btn:nth-child(3) {
+    background: linear-gradient(135deg, var(--accent), #ff7f00);
+}
+
+/* ======================= MAIN LAYOUT ============================ */
+.container {
+    display: flex; 
+    padding: 0;
+    gap: 30px; 
+    max-width: 1600px; 
+    margin: 0 auto;
+}
+
+.menu-section { 
+    flex: 7; 
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius);
+    padding: 30px; 
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.menu-section h2 { 
+    margin-bottom: 25px; 
+    color: var(--dark);
+    font-size: 26px; 
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.menu-section h2:before {
+    content: "🍽️";
+    font-size: 24px;
+}
+
+.menu-items {
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+    gap: 25px;
+}
+
+/* MENU CARD */
+.card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0,0,0,0.05);
+    position: relative;
+}
+.card:hover { 
+    transform: translateY(-8px); 
+    box-shadow: var(--shadow-lg);
+}
+.card:after {
+    content: "+ Add";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--primary);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    transition: var(--transition);
+}
+.card:hover:after {
+    opacity: 1;
+}
+.card img { 
+    width: 100%; 
+    height: 160px; 
+    object-fit: cover;
+    transition: var(--transition);
+}
+.card:hover img {
+    transform: scale(1.05);
+}
+.card-info { 
+    padding: 20px; 
+    text-align: center;
+}
+.card-info h3 { 
+    font-size: 18px; 
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark);
+}
+.card-price {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 5px;
+}
+
+/* ======================= ORDER SECTION ============================ */
+.order-section {
+    flex: 3; 
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 30px; 
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(255,255,255,0.2);
+    height: fit-content;
+}
+.order-section h2 { 
+    margin-bottom: 25px; 
+    color: var(--dark);
+    font-size: 26px; 
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.order-section h2:before {
+    content: "🛒";
+    font-size: 24px;
+}
+
+.cart-items { 
+    min-height: 200px; 
+    margin-bottom: 25px; 
+    padding: 20px; 
+    background: rgba(255,255,255,0.7);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+.empty-cart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--gray);
+    text-align: center;
+}
+.empty-cart i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: var(--gray);
+}
+
+.cart-item { 
+    display: flex; 
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0; 
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.cart-item-name {
+    font-weight: 500;
+    color: var(--dark);
+}
+.cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cart-item-qty {
+    font-weight: 600;
+    min-width: 30px;
+    text-align: center;
+}
+.qty-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+.qty-btn:hover {
+    background: var(--primary-dark);
+}
+.cart-item-price {
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 80px;
+    text-align: right;
+}
+
+/* TOTALS */
+.totals { 
+    padding: 20px; 
+    background: rgba(255,255,255,0.7);
+    border-radius: var(--radius-sm);
+    margin: 25px 0; 
+    border: 1px solid rgba(0,0,0,0.05);
+}
+.totals p { 
+    display: flex; 
+    justify-content: space-between; 
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+.totals p:last-child {
+    margin-bottom: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    padding-top: 15px;
+    border-top: 2px solid rgba(0,0,0,0.1);
+}
+
+/* BUTTONS */
+.action-buttons { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr;
+    gap: 15px; 
+    margin-bottom: 15px;
+}
+.pay-btn, .print-btn, .clear-btn {
+    padding: 16px; 
+    border: none; 
+    border-radius: var(--radius-sm); 
+    cursor: pointer;
+    font-size: 16px; 
+    font-weight: 600;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.pay-btn { 
+    background: linear-gradient(135deg, var(--success), #1dd1a1);
+    color: white; 
+    grid-column: span 2;
+}
+.pay-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.print-btn { 
+    background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+    color: white; 
+}
+.print-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.clear-btn { 
+    background: linear-gradient(135deg, var(--danger), #ff3838);
+    color: white; 
+}
+.clear-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Popup Overlay */
+.popup-overlay {
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    right: 0; 
+    bottom: 0;
+    background: rgba(0,0,0,0.7); 
+    display: none;
+    justify-content: center; 
+    align-items: center; 
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+.popup {
+    background: white; 
+    padding: 40px; 
+    border-radius: 24px;
+    width: 90%; 
+    max-width: 900px; 
+    max-height: 80vh; 
+    overflow-y: auto;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    animation: popupShow 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+@keyframes popupShow {
+    from { transform: scale(0.8) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.popup h2 { 
+    text-align: center; 
+    font-size: 28px; 
+    margin-bottom: 30px; 
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+.popup h2 i {
+    color: var(--primary);
+}
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--dark);
+}
+.form-control {
+    width: 100%; 
+    padding: 15px 20px; 
+    border-radius: var(--radius-sm); 
+    border: 2px solid #e0e0e0; 
+    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    transition: var(--transition);
+}
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+}
+.popup-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 30px;
+}
+.update-btn, .close-btn, .add-btn, .export-btn, .import-btn, .backup-btn, .restore-btn, .excel-btn {
+    padding: 15px; 
+    border: none; 
+    border-radius: var(--radius-sm);
+    font-size: 16px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.update-btn { 
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+    color: white; 
+}
+.update-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.add-btn { 
+    background: linear-gradient(135deg, var(--success), #1dd1a1); 
+    color: white; 
+    grid-column: span 2;
+}
+.add-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.close-btn { 
+    background: linear-gradient(135deg, var(--danger), #ff3838); 
+    color: white; 
+}
+.close-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.export-btn { 
+    background: linear-gradient(135deg, #ff9ff3, #f368e0); 
+    color: white; 
+}
+.export-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.import-btn { 
+    background: linear-gradient(135deg, #54a0ff, #2e86de); 
+    color: white; 
+}
+.import-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.backup-btn { 
+    background: linear-gradient(135deg, #ff9f43, #ee5a24); 
+    color: white; 
+}
+.backup-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.restore-btn { 
+    background: linear-gradient(135deg, #10ac84, #1dd1a1); 
+    color: white; 
+}
+.restore-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+.excel-btn { 
+    background: linear-gradient(135deg, #2ed573, #1dd1a1); 
+    color: white; 
+}
+.excel-btn:hover { 
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* DATA MANAGEMENT POPUP */
+.data-stats {
+    background: rgba(0,0,0,0.02);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 25px;
+}
+.data-stats h3 {
+    margin-bottom: 15px;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.stat-row:last-child {
+    border-bottom: none;
+}
+.stat-value {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* SALES REPORT */
+.sales-report {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+.sale-item {
+    background: rgba(0,0,0,0.02);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--primary);
+    transition: var(--transition);
+}
+.sale-item:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow-sm);
+}
+.sale-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+.sale-amount {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 18px;
+}
+.sale-details {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--gray);
+}
+.sale-items-list {
+    font-size: 14px;
+    color: var(--dark);
+    margin-top: 8px;
+    padding: 10px;
+    background: rgba(255,255,255,0.5);
+    border-radius: var(--radius-sm);
+}
+.sale-item-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    border-bottom: 1px dotted rgba(0,0,0,0.05);
+}
+.sale-item-row:last-child {
+    border-bottom: none;
+}
+
+/* SALES SUMMARY */
+.sales-summary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 25px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-md);
+}
+.sales-summary h3 {
+    color: white;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 22px;
+}
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+}
+.summary-card {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+.summary-value {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.summary-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* PRINT BILL */
+@media print {
+    body * { visibility: hidden; }
+    .print-bill, .print-bill * { visibility: visible; }
+    .print-bill { 
+        position: absolute; 
+        left: 0; 
+        top: 0; 
+        width: 100%; 
+        padding: 40px;
+        background: white;
+        color: black;
+    }
+    .no-print { display: none !important; }
+}
+.print-bill { 
+    display: none; 
+    background: white;
+    padding: 40px;
+    border-radius: var(--radius);
+    max-width: 500px;
+    margin: 0 auto;
+}
+.print-header {
+    text-align: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 20px;
+}
+.print-header h2 {
+    color: var(--primary);
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+.print-items {
+    margin: 25px 0;
+}
+.print-item-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+}
+.print-totals {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #eee;
+}
+.print-total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+.print-total-row.final {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .menu-items {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .container {
+        flex-direction: column;
+    }
+    .menu-items {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .top-bar {
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+    }
+    .top-buttons {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .menu-items {
+        grid-template-columns: 1fr;
+    }
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+    .pay-btn {
+        grid-column: span 1;
+    }
+    .popup-buttons {
+        grid-template-columns: 1fr;
+    }
+    .add-btn, .close-btn {
+        grid-column: span 1;
+    }
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+<!-- TOP BAR -->
+<div class="top-bar">
+    <h1><i class="fas fa-utensils"></i> Restaurant Billing System</h1>
+    <div class="top-buttons">
+        <button class="menu-btn" onclick="openManagePopup()">
+            <i class="fas fa-cog"></i> Manage Menu
+        </button>
+        <button class="menu-btn" onclick="openSalesPopup()">
+            <i class="fas fa-chart-bar"></i> Sales Reports
+        </button>
+        <button class="menu-btn" onclick="openDataPopup()">
+            <i class="fas fa-database"></i> Data Management
+        </button>
+    </div>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="container">
+    <!-- MENU SECTION -->
+    <div class="menu-section">
+        <h2>Today's Menu</h2>
+        <div class="menu-items" id="menuList">
+            <!-- Menu items will be loaded here -->
+        </div>
+    </div>
+
+    <!-- ORDER SECTION -->
+    <div class="order-section">
+        <h2>Current Order</h2>
+        <div id="cartItems" class="cart-items">
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart"></i>
+                <p>Your cart is empty</p>
+                <p style="font-size: 14px; margin-top: 10px;">Add items from the menu</p>
+            </div>
+        </div>
+
+        <div class="totals">
+            <p>Subtotal: <span id="subtotal">₹0.00</span></p>
+            <p>GST (<span id="gstRateLabel">5</span>%): <span id="gstAmount">₹0.00</span></p>
+            <p>Total Amount: <span id="total">₹0.00</span></p>
+        </div>
+
+        <div class="action-buttons">
+            <button class="pay-btn" onclick="saveSale()">
+                <i class="fas fa-credit-card"></i> Pay Now
+            </button>
+            <button class="print-btn" onclick="printBill()">
+                <i class="fas fa-print"></i> Print Bill
+            </button>
+            <button class="clear-btn" onclick="clearCart()">
+                <i class="fas fa-trash"></i> Clear Cart
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MANAGE MENU POPUP -->
+<div id="managePopup" class="popup-overlay">
+    <div class="popup">
+        <h2><i class="fas fa-edit"></i> Manage Menu</h2>
+        
+        <div class="form-group">
+            <label>Select Item to Edit</label>
+            <select id="selectItem" class="form-control">
+                <option value="">Select an item</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="newName" class="form-control" placeholder="Enter item name">
+        </div>
+        
+        <div class="form-group">
+            <label>Item Price (₹)</label>
+            <input type="number" id="newPrice" class="form-control" placeholder="Enter price" min="0" step="0.01">
+        </div>
+        
+        <div class="form-group">
+            <label>Item Image</label>
+            <input type="file" id="newImage" class="form-control" accept="image/*">
+            <small style="color: var(--gray); margin-top: 5px; display: block;">Leave empty to keep current image</small>
+        </div>
+        
+        <div class="form-group">
+            <label>GST Rate (%)</label>
+            <input type="number" id="gstRate" class="form-control" value="5" min="0" max="30" step="0.1">
+        </div>
+        
+        <div class="popup-buttons">
+            <button class="update-btn" onclick="updateGst()">
+                <i class="fas fa-percentage"></i> Update GST
+            </button>
+            <button class="update-btn" onclick="updateItem()">
+                <i class="fas fa-sync"></i> Update Item
+            </button>
+            <button class="add-btn" onclick="addNewItem()">
+                <i class="fas fa-plus"></i> Add New Item
+            </button>
+            <button class="close-btn" onclick="closeManagePopup()">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- SALES REPORT POPUP -->
+<div id="salesPopup" class="popup-overlay">
+    <div class="popup">
+        <h2><i class="fas fa-chart-line"></i> Detailed Sales Report</h2>
+        
+        <!-- Sales Summary Section -->
+        <div id="salesSummary" class="sales-summary">
+            <!-- Summary will be loaded here -->
+        </div>
+        
+        <!-- Sales Filters -->
+        <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <select id="salesFilter" class="form-control" style="flex: 1; min-width: 200px;" onchange="filterSales()">
+                <option value="all">All Sales</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+            </select>
+            <input type="date" id="dateFilter" class="form-control" style="flex: 1; min-width: 200px;" onchange="filterByDate()">
+            <button class="excel-btn" onclick="exportToExcel()" style="flex: none;">
+                <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+        </div>
+        
+        <!-- Sales List -->
+        <div id="salesOutput" class="sales-report">
+            <!-- Sales data will be loaded here -->
+        </div>
+        
+        <div class="popup-buttons">
+            <button class="close-btn" onclick="closeSalesPopup()" style="grid-column: span 2;">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- DATA MANAGEMENT POPUP -->
+<div id="dataPopup" class="popup-overlay">
+    <div class="popup">
+        <h2><i class="fas fa-database"></i> Data Management</h2>
+        
+        <div class="data-stats">
+            <h3><i class="fas fa-chart-pie"></i> Current Data Statistics</h3>
+            <div class="stat-row">
+                <span>Menu Items:</span>
+                <span class="stat-value" id="statMenuItems">0</span>
+            </div>
+            <div class="stat-row">
+                <span>Total Sales:</span>
+                <span class="stat-value" id="statTotalSales">0</span>
+            </div>
+            <div class="stat-row">
+                <span>Total Revenue:</span>
+                <span class="stat-value" id="statTotalRevenue">₹0.00</span>
+            </div>
+            <div class="stat-row">
+                <span>Local Storage Used:</span>
+                <span class="stat-value" id="statStorage">0 KB</span>
+            </div>
+            <div class="stat-row">
+                <span>Last Backup:</span>
+                <span class="stat-value" id="lastBackup">Never</span>
+            </div>
+        </div>
+        
+        <div class="popup-buttons">
+            <button class="export-btn" onclick="exportData()">
+                <i class="fas fa-file-export"></i> Export JSON
+            </button>
+            <button class="import-btn" onclick="importData()">
+                <i class="fas fa-file-import"></i> Import JSON
+            </button>
+            <button class="backup-btn" onclick="createBackup()">
+                <i class="fas fa-save"></i> Create Backup
+            </button>
+            <button class="restore-btn" onclick="restoreBackup()">
+                <i class="fas fa-history"></i> Restore Backup
+            </button>
+            <button class="excel-btn" onclick="exportSalesToExcel()">
+                <i class="fas fa-file-excel"></i> Export Sales Excel
+            </button>
+        </div>
+        
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.1);">
+            <button class="close-btn" onclick="clearAllData()" style="width: 100%; background: linear-gradient(135deg, var(--danger), #ff3838);">
+                <i class="fas fa-broom"></i> Clear All Data
+            </button>
+            <small style="color: var(--gray); display: block; margin-top: 10px; text-align: center;">
+                Warning: This will delete all menu items, sales records, and reset counters
+            </small>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <button class="close-btn" onclick="closeDataPopup()" style="background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PRINT BILL -->
+<div id="printArea" class="print-bill">
+    <div class="print-header">
+        <h2>🍽️ Restaurant Bill</h2>
+        <p>Date: <span id="billDate"></span></p>
+        <p>Bill No: <span id="billNumber"></span></p>
+        <p>Thank you for dining with us!</p>
+    </div>
+    
+    <div class="print-items" id="printItems">
+        <!-- Bill items will be loaded here -->
+    </div>
+    
+    <div class="print-totals">
+        <div class="print-total-row">
+            <span>Subtotal:</span>
+            <span>₹<span id="printSubtotal">0.00</span></span>
+        </div>
+        <div class="print-total-row">
+            <span>GST (<span id="printGstRate">5</span>%):</span>
+            <span>₹<span id="printGst">0.00</span></span>
+        </div>
+        <div class="print-total-row final">
+            <span>Total Amount:</span>
+            <span>₹<span id="printTotal">0.00</span></span>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px dashed #ccc;">
+        <p>Have a great day! 😊</p>
+        <p style="font-size: 14px; color: #666;">Visit us again soon</p>
+    </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+let menu = [];
+let cart = [];
+let sales = [];
+let gstRate = 5;
+let billCounter = 1001;
+
+// ==================== DATABASE API FUNCTIONS ====================
+const API_BASE = 'api.php'; // Update with your API path
+
+async function apiRequest(endpoint, method = 'GET', data = null) {
+    try {
+        const options = {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        };
+        
+        if (data && (method === 'POST' || method === 'PUT')) {
+            options.body = JSON.stringify(data);
+        }
+        
+        const response = await fetch(`${API_BASE}/${endpoint}`, options);
+        return await response.json();
+    } catch (error) {
+        console.error('API Request Error:', error);
+        showNotification('Network error. Using local storage.', 'warning');
+        return null;
+    }
+}
+
+// ==================== INITIALIZATION ====================
+async function init() {
+    try {
+        // Try to load from database first
+        const dbMenu = await apiRequest('menu');
+        if (dbMenu && dbMenu.length > 0) {
+            menu = dbMenu.map(item => ({
+                id: item.id,
+                name: item.name,
+                price: parseFloat(item.price),
+                img: item.image_url || getDefaultImage(item.name)
+            }));
+            console.log('Loaded menu from database');
+        } else {
+            // Fallback to localStorage
+            console.log('Database empty, loading from localStorage');
+            loadFromLocalStorage();
+        }
+        
+        // Load GST rate from settings
+        const settings = await apiRequest('settings');
+        if (settings && settings.gst_rate) {
+            gstRate = parseFloat(settings.gst_rate);
+            document.getElementById('gstRate').value = gstRate;
+            document.getElementById('gstRateLabel').innerText = gstRate;
+        }
+        
+        // Load sales from database
+        const dbSales = await apiRequest('sales');
+        if (dbSales && Array.isArray(dbSales)) {
+            sales = dbSales.map(sale => ({
+                id: sale.id,
+                billNumber: sale.bill_number,
+                date: sale.sale_date,
+                time: sale.sale_time,
+                subtotal: parseFloat(sale.subtotal),
+                gst: parseFloat(sale.gst_amount),
+                amount: parseFloat(sale.total_amount),
+                items: sale.items.map(item => ({
+                    id: item.menu_item_id,
+                    name: item.item_name,
+                    qty: item.quantity,
+                    price: parseFloat(item.unit_price)
+                }))
+            }));
+            // Calculate next bill counter
+            if (sales.length > 0) {
+                const lastBillNumber = sales.reduce((max, sale) => {
+                    const num = parseInt(sale.billNumber?.replace(/\D/g, '') || 0);
+                    return num > max ? num : max;
+                }, 0);
+                billCounter = lastBillNumber + 1;
+            }
+        }
+        
+        // Load cart from localStorage (temporary)
+        const savedCart = localStorage.getItem('restaurantCart');
+        if (savedCart) {
+            cart = JSON.parse(savedCart);
+        }
+        
+        // Set date filter to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateFilter').value = today;
+        
+        // Auto-save every 30 seconds
+        setInterval(saveToLocalStorage, 30000);
+        
+        loadMenu();
+        updateCart();
+        updateDataStats();
+        
+        showNotification(`System loaded successfully!`, "success");
+        
+    } catch (error) {
+        console.error('Init error:', error);
+        // Fallback to localStorage
+        loadFromLocalStorage();
+        loadMenu();
+        updateCart();
+        updateDataStats();
+    }
+}
+
+// ==================== FIXED DATA LOADING ====================
+function loadFromLocalStorage() {
+    try {
+        console.log("Loading data from localStorage...");
+        
+        // Load menu with better validation
+        const savedMenu = localStorage.getItem('restaurantMenu');
+        if (savedMenu) {
+            const parsedMenu = JSON.parse(savedMenu);
+            if (Array.isArray(parsedMenu) && parsedMenu.length > 0) {
+                // Validate each menu item
+                menu = parsedMenu.filter(item => 
+                    item && 
+                    typeof item.id === 'number' && 
+                    typeof item.name === 'string' && 
+                    typeof item.price === 'number' &&
+                    item.price > 0
+                );
+                console.log(`Loaded ${menu.length} valid menu items`);
+            } else {
+                throw new Error("Invalid menu data format");
+            }
+        } else {
+            console.log("No saved menu found, loading default");
+            loadDefaultMenu();
+        }
+        
+        // Load sales with validation
+        const savedSales = localStorage.getItem('restaurantSales');
+        if (savedSales) {
+            const parsedSales = JSON.parse(savedSales);
+            if (Array.isArray(parsedSales)) {
+                sales = parsedSales.filter(sale => 
+                    sale && 
+                    typeof sale.id === 'number' && 
+                    sale.date && 
+                    typeof sale.amount === 'number'
+                );
+                console.log(`Loaded ${sales.length} valid sales records`);
+            }
+        }
+        
+        // Load GST rate
+        const savedGst = localStorage.getItem('restaurantGstRate');
+        if (savedGst) {
+            const rate = parseFloat(savedGst);
+            if (!isNaN(rate) && rate >= 0 && rate <= 30) {
+                gstRate = rate;
+                document.getElementById('gstRate').value = gstRate;
+                document.getElementById('gstRateLabel').innerText = gstRate;
+            }
+        }
+        
+        // Load bill counter
+        const savedCounter = localStorage.getItem('billCounter');
+        if (savedCounter) {
+            const counter = parseInt(savedCounter);
+            if (!isNaN(counter) && counter > 0) {
+                billCounter = counter;
+            }
+        }
+        
+        // Load cart
+        const savedCart = localStorage.getItem('restaurantCart');
+        if (savedCart) {
+            const parsedCart = JSON.parse(savedCart);
+            if (Array.isArray(parsedCart)) {
+                cart = parsedCart.filter(item => 
+                    item && 
+                    typeof item.id === 'number' && 
+                    item.qty > 0
+                );
+            }
+        }
+        
+        // Load last backup time
+        const lastBackup = localStorage.getItem('lastBackup');
+        if (lastBackup) {
+            document.getElementById('lastBackup').textContent = lastBackup;
+        }
+        
+        // Update UI
+        loadMenu();
+        updateCart();
+        updateDataStats();
+        
+        console.log("Data loaded successfully from localStorage");
+        
+    } catch (error) {
+        console.error("Error loading saved data:", error);
+        
+        // Create a clean backup of corrupted data before resetting
+        try {
+            const corruptData = {
+                menu: localStorage.getItem('restaurantMenu'),
+                sales: localStorage.getItem('restaurantSales'),
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('corrupt_data_backup_' + Date.now(), JSON.stringify(corruptData));
+        } catch (e) {
+            console.error("Failed to backup corrupted data:", e);
+        }
+        
+        // Clear corrupted data
+        localStorage.removeItem('restaurantMenu');
+        localStorage.removeItem('restaurantSales');
+        localStorage.removeItem('restaurantGstRate');
+        localStorage.removeItem('billCounter');
+        localStorage.removeItem('restaurantCart');
+        
+        // Load default data
+        loadDefaultMenu();
+        saveToLocalStorage();
+        
+        showNotification("Loaded default settings due to data corruption. Your old data has been backed up.", "warning");
+    }
+}
+
+function loadDefaultMenu() {
+    menu = [
+        { id: 1, name: "Masala Dosa", price: 80, img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" },
+        { id: 2, name: "Idli Sambhar", price: 60, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbzAj_KH0XbCrSdtGWb2Osghwnb45WnQe5WA&s" },
+        { id: 3, name: "Butter Chicken", price: 320, img: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" },
+        { id: 4, name: "Paneer Tikka", price: 280, img: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" },
+        { id: 5, name: "Vegetable Biryani", price: 180, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPbQMgD79WJwULTkrE5C-MsHcUMyKozMq-Kw&s" },
+        { id: 6, name: "Garlic Naan", price: 40, img: "https://uptownasia.in/wp-content/uploads/2024/09/garlic-naan-01.jpg" },
+        { id: 7, name: "Mango Lassi", price: 90, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlSlQ45vH_JReiUTNXyYvVMwW6Lb5G05fLRA&s" },
+        { id: 8, name: "Gulab Jamun", price: 120, img: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" }
+    ];
+}
+
+// ==================== LOCAL STORAGE FUNCTIONS ====================
+function saveToLocalStorage() {
+    try {
+        localStorage.setItem('restaurantMenu', JSON.stringify(menu));
+        localStorage.setItem('restaurantSales', JSON.stringify(sales));
+        localStorage.setItem('restaurantGstRate', gstRate.toString());
+        localStorage.setItem('billCounter', billCounter.toString());
+        localStorage.setItem('restaurantCart', JSON.stringify(cart));
+        
+        // Save last backup time
+        const now = new Date().toLocaleString();
+        localStorage.setItem('lastBackup', now);
+        document.getElementById('lastBackup').textContent = now;
+        
+        updateDataStats();
+        
+    } catch (error) {
+        console.error("Error saving to localStorage:", error);
+        showNotification("Error saving data! Storage might be full.", "error");
+    }
+}
+
+// ==================== DATA MANAGEMENT FUNCTIONS ====================
+function openDataPopup() {
+    document.getElementById("dataPopup").style.display = "flex";
+    updateDataStats();
+}
+
+function closeDataPopup() {
+    document.getElementById("dataPopup").style.display = "none";
+}
+
+function updateDataStats() {
+    const totalRevenue = sales.reduce((sum, sale) => sum + sale.amount, 0);
+    const totalGST = sales.reduce((sum, sale) => sum + sale.gst, 0);
+    const totalItemsSold = sales.reduce((sum, sale) => sum + sale.items.reduce((itemSum, item) => itemSum + item.qty, 0), 0);
+    
+    // Calculate storage size
+    const data = { menu, sales, gstRate, billCounter };
+    const dataSize = JSON.stringify(data).length;
+    const storageKB = (dataSize / 1024).toFixed(2);
+    
+    document.getElementById("statMenuItems").textContent = menu.length;
+    document.getElementById("statTotalSales").textContent = sales.length;
+    document.getElementById("statTotalRevenue").textContent = `₹${totalRevenue.toFixed(2)}`;
+    document.getElementById("statStorage").textContent = `${storageKB} KB`;
+}
+
+async function exportData() {
+    try {
+        const backupData = await apiRequest('backup');
+        if (backupData) {
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `restaurant_backup_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification("Database backup exported successfully!", "success");
+        }
+    } catch (error) {
+        console.error('Export error:', error);
+        // Fallback to local backup
+        fallbackExportData();
+    }
+}
+
+function fallbackExportData() {
+    const data = {
+        menu: menu,
+        sales: sales,
+        gstRate: gstRate,
+        billCounter: billCounter,
+        exportDate: new Date().toISOString(),
+        totalSales: sales.length,
+        totalRevenue: sales.reduce((sum, sale) => sum + sale.amount, 0)
+    };
+    
+    const dataStr = JSON.stringify(data, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = `restaurant_backup_${new Date().toISOString().split('T')[0]}.json`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    
+    showNotification("Data exported to local backup!", "success");
+}
+
+async function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    
+    input.onchange = async e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = async event => {
+            try {
+                const importedData = JSON.parse(event.target.result);
+                
+                if (confirm(`Import ${importedData.menu?.length || 0} menu items and ${importedData.sales?.length || 0} sales records?`)) {
+                    const result = await apiRequest('backup', 'POST', importedData);
+                    
+                    if (result && result.success) {
+                        // Reload all data
+                        await init();
+                        showNotification("Database restored from backup!", "success");
+                    } else {
+                        showNotification("Failed to restore backup to database", "error");
+                        // Try local import as fallback
+                        importLocalData(importedData);
+                    }
+                }
+            } catch (error) {
+                console.error("Import error:", error);
+                showNotification("Error importing data. Please check file format.", "error");
+            }
+        };
+        
+        reader.readAsText(file);
+    };
+    
+    input.click();
+}
+
+function importLocalData(importedData) {
+    try {
+        // Enhanced validation
+        if (!Array.isArray(importedData.menu) || !Array.isArray(importedData.sales)) {
+            throw new Error("Invalid data format: Arrays expected");
+        }
+        
+        // Validate menu items
+        const validMenu = importedData.menu.filter(item => 
+            item && 
+            typeof item.id === 'number' && 
+            typeof item.name === 'string' && 
+            typeof item.price === 'number' &&
+            item.price > 0
+        );
+        
+        // Validate sales
+        const validSales = importedData.sales.filter(sale => 
+            sale && 
+            typeof sale.id === 'number' && 
+            sale.date && 
+            typeof sale.amount === 'number' &&
+            Array.isArray(sale.items)
+        );
+        
+        menu = validMenu;
+        sales = validSales;
+        gstRate = importedData.gstRate || 5;
+        billCounter = importedData.billCounter || Math.max(...sales.map(s => s.billNumber || 0), 1000) + 1;
+        
+        saveToLocalStorage();
+        loadMenu();
+        updateCart();
+        updateDataStats();
+        
+        showNotification(`Data imported locally! ${validMenu.length} items, ${validSales.length} sales`, "success");
+    } catch (error) {
+        console.error("Error importing local data:", error);
+        showNotification("Error importing data. Please check file format.", "error");
+    }
+}
+
+async function createBackup() {
+    try {
+        // First save to database if available
+        await apiRequest('settings', 'POST', { key: 'gst_rate', value: gstRate.toString() });
+        showNotification("Backup created in database!", "success");
+    } catch (error) {
+        // Fallback to local backup
+        saveToLocalStorage();
+        showNotification("Local backup created successfully!", "success");
+    }
+}
+
+async function restoreBackup() {
+    if (confirm("This will restore the last saved backup. Continue?")) {
+        try {
+            // Try to load from database first
+            const dbMenu = await apiRequest('menu');
+            if (dbMenu && dbMenu.length > 0) {
+                menu = dbMenu.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: parseFloat(item.price),
+                    img: item.image_url || getDefaultImage(item.name)
+                }));
+                showNotification("Database backup restored successfully!", "success");
+            } else {
+                loadFromLocalStorage();
+                showNotification("Local backup restored successfully!", "success");
+            }
+            loadMenu();
+            updateCart();
+            updateDataStats();
+        } catch (error) {
+            loadFromLocalStorage();
+            showNotification("Local backup restored successfully!", "success");
+        }
+    }
+}
+
+function clearAllData() {
+    if (confirm("⚠️ WARNING: This will delete ALL data including menu items, sales records, and reset counters. This action cannot be undone! Continue?")) {
+        if (confirm("Are you absolutely sure? All data will be permanently deleted!")) {
+            localStorage.clear();
+            menu = [];
+            sales = [];
+            cart = [];
+            gstRate = 5;
+            billCounter = 1001;
+            
+            loadDefaultMenu();
+            saveToLocalStorage();
+            loadMenu();
+            updateCart();
+            updateDataStats();
+            
+            showNotification("All data has been cleared. Default menu loaded.", "success");
+            closeDataPopup();
+        }
+    }
+}
+
+// ==================== SALES REPORT FUNCTIONS ====================
+function openSalesPopup() {
+    document.getElementById("salesPopup").style.display = "flex";
+    displaySalesReport();
+}
+
+function closeSalesPopup() {
+    document.getElementById("salesPopup").style.display = "none";
+}
+
+async function displaySalesReport() {
+    try {
+        const filter = document.getElementById('salesFilter').value;
+        const date = document.getElementById('dateFilter').value;
+        
+        // Build query parameters
+        let query = `?filter=${filter}`;
+        if (date) {
+            query += `&date=${date}`;
+        }
+        
+        const salesData = await apiRequest(`sales${query}`);
+        
+        if (salesData && Array.isArray(salesData)) {
+            displaySalesList(salesData);
+            
+            // Get summary
+            const summary = await apiRequest('reports?type=summary');
+            if (summary) {
+                displaySalesSummary(summary);
+            }
+        } else {
+            // Fallback to local data
+            displaySalesList(sales);
+            displaySalesSummary();
+        }
+    } catch (error) {
+        console.error('Sales report error:', error);
+        // Fallback to local data
+        displaySalesList(sales);
+        displaySalesSummary();
+    }
+}
+
+function displaySalesSummary(summaryData = null) {
+    if (!summaryData) {
+        // Calculate from local data
+        const totalSales = sales.length;
+        const totalRevenue = sales.reduce((sum, sale) => sum + sale.amount, 0);
+        const totalGST = sales.reduce((sum, sale) => sum + sale.gst, 0);
+        const totalSubtotal = sales.reduce((sum, sale) => sum + sale.subtotal, 0);
+        
+        // Calculate today's sales
+        const today = new Date().toLocaleDateString('en-IN');
+        const todaySales = sales.filter(sale => sale.date === today);
+        const todayRevenue = todaySales.reduce((sum, sale) => sum + sale.amount, 0);
+        
+        // Calculate average sale value
+        const avgSaleValue = totalSales > 0 ? totalRevenue / totalSales : 0;
+        
+        // Total items sold
+        const totalItemsSold = sales.reduce((sum, sale) => 
+            sum + sale.items.reduce((itemSum, item) => itemSum + item.qty, 0), 0);
+        
+        summaryData = {
+            total_sales: totalSales,
+            total_revenue: totalRevenue,
+            total_gst: totalGST,
+            total_subtotal: totalSubtotal,
+            today_sales: todaySales.length,
+            today_revenue: todayRevenue,
+            avg_sale_value: avgSaleValue,
+            total_items: totalItemsSold
+        };
+    }
+    
+    const summaryHTML = `
+        <h3>Sales Summary</h3>
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-value">${summaryData.total_sales || 0}</div>
+                <div class="summary-label">Total Sales</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value">₹${(summaryData.total_revenue || 0).toFixed(2)}</div>
+                <div class="summary-label">Total Revenue</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value">₹${(summaryData.today_revenue || 0).toFixed(2)}</div>
+                <div class="summary-label">Today's Revenue</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value">₹${(summaryData.total_gst || 0).toFixed(2)}</div>
+                <div class="summary-label">Total GST</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value">₹${(summaryData.avg_sale_value || 0).toFixed(2)}</div>
+                <div class="summary-label">Avg Sale Value</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value">${summaryData.total_items || 0}</div>
+                <div class="summary-label">Items Sold</div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById("salesSummary").innerHTML = summaryHTML;
+}
+
+function displaySalesList(salesData) {
+    const salesOutput = document.getElementById("salesOutput");
+    
+    if (salesData.length === 0) {
+        salesOutput.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--gray);">
+                <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 20px;"></i>
+                <h3>No sales data found</h3>
+                <p>Complete transactions to see sales reports</p>
+            </div>`;
+        return;
+    }
+    
+    let reportHTML = '';
+    
+    salesData.forEach(sale => {
+        const items = sale.items || [];
+        const itemsList = items.map(item => `
+            <div class="sale-item-row">
+                <span>${item.name || item.item_name} x ${item.qty || item.quantity}</span>
+                <span>₹${((item.price || item.unit_price) * (item.qty || item.quantity)).toFixed(2)}</span>
+            </div>
+        `).join('');
+        
+        reportHTML += `
+        <div class="sale-item">
+            <div class="sale-header">
+                <span>Bill #${sale.billNumber || sale.bill_number}</span>
+                <span class="sale-amount">₹${(sale.amount || sale.total_amount).toFixed(2)}</span>
+            </div>
+            <div class="sale-details">
+                <span><i class="far fa-calendar"></i> ${sale.date || sale.sale_date}</span>
+                <span><i class="far fa-clock"></i> ${sale.time || sale.sale_time}</span>
+            </div>
+            <div class="sale-items-list">
+                ${itemsList}
+                <div class="sale-item-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.1);">
+                    <span><strong>Subtotal:</strong></span>
+                    <span><strong>₹${(sale.subtotal || 0).toFixed(2)}</strong></span>
+                </div>
+                <div class="sale-item-row">
+                    <span>GST (${gstRate}%):</span>
+                    <span>₹${(sale.gst || sale.gst_amount || 0).toFixed(2)}</span>
+                </div>
+            </div>
+        </div>`;
+    });
+    
+    salesOutput.innerHTML = reportHTML;
+}
+
+function filterSales() {
+    const filter = document.getElementById('salesFilter').value;
+    const now = new Date();
+    let filteredSales = [];
+    
+    switch(filter) {
+        case 'today':
+            const today = now.toLocaleDateString('en-IN');
+            filteredSales = sales.filter(sale => sale.date === today);
+            break;
+        case 'week':
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            filteredSales = sales.filter(sale => {
+                const saleDate = new Date(sale.date.split('/').reverse().join('-'));
+                return saleDate >= weekAgo;
+            });
+            break;
+        case 'month':
+            const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+            filteredSales = sales.filter(sale => {
+                const saleDate = new Date(sale.date.split('/').reverse().join('-'));
+                return saleDate >= monthAgo;
+            });
+            break;
+        default:
+            filteredSales = sales;
+    }
+    
+    displaySalesList(filteredSales);
+    updateSummaryForFilter(filteredSales);
+}
+
+function filterByDate() {
+    const selectedDate = document.getElementById('dateFilter').value;
+    if (!selectedDate) return;
+    
+    const date = new Date(selectedDate);
+    const dateStr = date.toLocaleDateString('en-IN');
+    
+    const filteredSales = sales.filter(sale => sale.date === dateStr);
+    displaySalesList(filteredSales);
+    updateSummaryForFilter(filteredSales);
+}
+
+function updateSummaryForFilter(filteredSales) {
+    const total = filteredSales.length;
+    const revenue = filteredSales.reduce((sum, sale) => sum + sale.amount, 0);
+    
+    const summaryElement = document.getElementById('salesSummary');
+    const existingSummary = summaryElement.querySelector('.summary-grid');
+    if (existingSummary) {
+        const filterText = total === sales.length ? 'All Time' : `Filtered (${total} sales)`;
+        existingSummary.parentElement.querySelector('h3').textContent = `Sales Summary - ${filterText}`;
+        
+        // Update total sales count
+        const totalSalesElement = existingSummary.querySelector('.summary-card:first-child .summary-value');
+        if (totalSalesElement) {
+            totalSalesElement.textContent = total;
+        }
+        
+        // Update total revenue
+        const revenueElement = existingSummary.querySelector('.summary-card:nth-child(2) .summary-value');
+        if (revenueElement) {
+            revenueElement.textContent = `₹${revenue.toFixed(2)}`;
+        }
+    }
+}
+
+// ==================== EXCEL EXPORT FUNCTIONS ====================
+function exportToExcel() {
+    if (sales.length === 0) {
+        showNotification("No sales data to export!", "error");
+        return;
+    }
+    
+    try {
+        // Prepare data for Excel
+        const excelData = [];
+        
+        // Add headers
+        excelData.push([
+            'Bill No', 'Date', 'Time', 'Items Count', 'Subtotal', 
+            'GST Amount', 'Total Amount', 'Items Details'
+        ]);
+        
+        // Add sales data
+        sales.forEach(sale => {
+            const itemsDetails = sale.items.map(item => 
+                `${item.name} (x${item.qty}) - ₹${item.price * item.qty}`
+            ).join('; ');
+            
+            excelData.push([
+                sale.billNumber,
+                sale.date,
+                sale.time,
+                sale.items.length,
+                sale.subtotal,
+                sale.gst,
+                sale.amount,
+                itemsDetails
+            ]);
+        });
+        
+        // Create workbook
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(excelData);
+        
+        // Set column widths
+        const wscols = [
+            {wch: 10}, // Bill No
+            {wch: 12}, // Date
+            {wch: 10}, // Time
+            {wch: 12}, // Items Count
+            {wch: 12}, // Subtotal
+            {wch: 12}, // GST
+            {wch: 12}, // Total
+            {wch: 50}  // Items Details
+        ];
+        ws['!cols'] = wscols;
+        
+        // Add to workbook
+        XLSX.utils.book_append_sheet(wb, ws, "Sales Report");
+        
+        // Add summary sheet
+        const summaryData = [
+            ['SALES SUMMARY REPORT', '', '', ''],
+            ['Generated On:', new Date().toLocaleString(), '', ''],
+            ['', '', '', ''],
+            ['Total Sales:', sales.length, '', ''],
+            ['Total Revenue:', `₹${sales.reduce((s, sale) => s + sale.amount, 0).toFixed(2)}`, '', ''],
+            ['Total GST:', `₹${sales.reduce((s, sale) => s + sale.gst, 0).toFixed(2)}`, '', ''],
+            ['Total Items Sold:', sales.reduce((s, sale) => s + sale.items.reduce((i, item) => i + item.qty, 0), 0), '', ''],
+            ['', '', '', ''],
+            ['Average Sale Value:', `₹${(sales.reduce((s, sale) => s + sale.amount, 0) / sales.length || 0).toFixed(2)}`, '', '']
+        ];
+        
+        const ws2 = XLSX.utils.aoa_to_sheet(summaryData);
+        XLSX.utils.book_append_sheet(wb, ws2, "Summary");
+        
+        // Generate filename
+        const fileName = `Sales_Report_${new Date().toISOString().split('T')[0]}.xlsx`;
+        
+        // Save file
+        XLSX.writeFile(wb, fileName);
+        
+        showNotification("Excel report downloaded successfully!", "success");
+        
+    } catch (error) {
+        console.error("Error exporting to Excel:", error);
+        showNotification("Error exporting to Excel!", "error");
+    }
+}
+
+function exportSalesToExcel() {
+    exportToExcel();
+    closeDataPopup();
+}
+
+// ==================== MENU FUNCTIONS ====================
+function loadMenu() {
+    let menuList = document.getElementById("menuList");
+    menuList.innerHTML = "";
+    
+    menu.forEach(item => {
+        menuList.innerHTML += `
+        <div class="card" onclick="addToCart(${item.id})">
+            <img src="${item.img}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'">
+            <div class="card-info">
+                <h3>${item.name}</h3>
+                <div class="card-price">₹${item.price}</div>
+            </div>
+        </div>`;
+    });
+
+    // Update select dropdown
+    let select = document.getElementById("selectItem");
+    select.innerHTML = '<option value="">Select an item</option>';
+    menu.forEach(i => {
+        select.innerHTML += `<option value="${i.id}">${i.name} - ₹${i.price}</option>`;
+    });
+}
+
+// ==================== CART FUNCTIONS ====================
+function addToCart(id) {
+    const item = menu.find(m => m.id === id);
+    if (!item) return;
+    
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({ 
+            id: item.id, 
+            name: item.name, 
+            price: item.price, 
+            qty: 1 
+        });
+    }
+    
+    updateCart();
+    saveToLocalStorage();
+    showNotification(`${item.name} added to cart!`);
+}
+
+function incrementQty(id) {
+    const item = cart.find(c => c.id === id);
+    if (item) {
+        item.qty += 1;
+        updateCart();
+        saveToLocalStorage();
+    }
+}
+
+function decrementQty(id) {
+    const item = cart.find(c => c.id === id);
+    if (item) {
+        item.qty -= 1;
+        if (item.qty <= 0) {
+            cart = cart.filter(c => c.id !== id);
+        }
+        updateCart();
+        saveToLocalStorage();
+    }
+}
+
+function updateCart() {
+    const cartBox = document.getElementById("cartItems");
+    
+    if (!cart.length) {
+        cartBox.innerHTML = `
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart"></i>
+                <p>Your cart is empty</p>
+                <p style="font-size: 14px; margin-top: 10px;">Add items from the menu</p>
+            </div>`;
+    } else {
+        let subtotal = 0;
+        cartBox.innerHTML = cart.map(item => {
+            const lineTotal = item.price * item.qty;
+            subtotal += lineTotal;
+            return `
+            <div class="cart-item">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-controls">
+                    <button class="qty-btn" onclick="decrementQty(${item.id})">-</button>
+                    <span class="cart-item-qty">${item.qty}</span>
+                    <button class="qty-btn" onclick="incrementQty(${item.id})">+</button>
+                </div>
+                <div class="cart-item-price">₹${lineTotal.toFixed(2)}</div>
+            </div>`;
+        }).join("");
+    }
+
+    const gstAmount = subtotal * gstRate / 100;
+    const total = subtotal + gstAmount;
+
+    document.getElementById("gstRateLabel").innerText = gstRate;
+    document.getElementById("subtotal").innerText = "₹" + subtotal.toFixed(2);
+    document.getElementById("gstAmount").innerText = "₹" + gstAmount.toFixed(2);
+    document.getElementById("total").innerText = "₹" + total.toFixed(2);
+}
+
+function clearCart() {
+    if (cart.length === 0) return;
+    
+    if (confirm("Are you sure you want to clear the cart?")) {
+        cart = [];
+        updateCart();
+        saveToLocalStorage();
+        showNotification("Cart cleared!");
+    }
+}
+
+// ==================== SALES FUNCTIONS ====================
+async function saveSale() {
+    if (!cart.length) {
+        showNotification("Cart is empty!", "error");
+        return;
+    }
+    
+    const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
+    const gstAmount = subtotal * gstRate / 100;
+    const total = subtotal + gstAmount;
+    
+    const saleData = {
+        subtotal: subtotal,
+        gst_rate: gstRate,
+        gst_amount: gstAmount,
+        total_amount: total,
+        items: cart.map(item => ({
+            id: item.id,
+            name: item.name,
+            qty: item.qty,
+            price: item.price
+        }))
+    };
+    
+    try {
+        // Try to save to database
+        const result = await apiRequest('sales', 'POST', saleData);
+        
+        if (result && result.success) {
+            // Save to local sales array for immediate UI update
+            const sale = {
+                id: result.sale_id,
+                billNumber: result.bill_number,
+                date: new Date().toLocaleDateString('en-IN'),
+                time: new Date().toLocaleTimeString('en-IN', { hour12: true }),
+                items: [...cart],
+                subtotal: subtotal,
+                gst: gstAmount,
+                amount: total
+            };
+            
+            sales.unshift(sale);
+            billCounter = parseInt(result.bill_number.substring(11)) + 1;
+            
+            // Clear cart
+            cart = [];
+            localStorage.removeItem('restaurantCart');
+            updateCart();
+            
+            showNotification(`Sale saved to database! Bill #${result.bill_number} - ₹${total.toFixed(2)}`, "success");
+        } else {
+            // Fallback to localStorage
+            fallbackSaveSale(subtotal, gstAmount, total);
+        }
+    } catch (error) {
+        console.error('Save sale error:', error);
+        fallbackSaveSale(subtotal, gstAmount, total);
+    }
+}
+
+function fallbackSaveSale(subtotal, gstAmount, total) {
+    const sale = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-IN'),
+        time: new Date().toLocaleTimeString('en-IN', { hour12: true }),
+        billNumber: billCounter,
+        items: cart.map(i => ({ ...i })),
+        subtotal: subtotal,
+        gst: gstAmount,
+        amount: total
+    };
+    
+    sales.unshift(sale);
+    billCounter++;
+    saveToLocalStorage();
+    
+    cart = [];
+    updateCart();
+    
+    showNotification(`Sale saved locally! Bill #${sale.billNumber} - ₹${total.toFixed(2)}`, "warning");
+}
+
+function printBill() {
+    if (!cart.length) {
+        showNotification("Cart is empty!", "error");
+        return;
+    }
+    
+    const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
+    const gstAmount = subtotal * gstRate / 100;
+    const total = subtotal + gstAmount;
+    
+    document.getElementById("billDate").innerText = new Date().toLocaleString('en-IN');
+    document.getElementById("billNumber").innerText = billCounter;
+    document.getElementById("printGstRate").innerText = gstRate;
+    
+    let itemsHTML = "";
+    cart.forEach(item => {
+        const lineTotal = item.price * item.qty;
+        itemsHTML += `
+        <div class="print-item-row">
+            <span>${item.name} x ${item.qty}</span>
+            <span>₹${lineTotal.toFixed(2)}</span>
+        </div>`;
+    });
+    
+    document.getElementById("printItems").innerHTML = itemsHTML;
+    document.getElementById("printSubtotal").innerText = subtotal.toFixed(2);
+    document.getElementById("printGst").innerText = gstAmount.toFixed(2);
+    document.getElementById("printTotal").innerText = total.toFixed(2);
+    
+    document.getElementById("printArea").style.display = "block";
+    setTimeout(() => {
+        window.print();
+        document.getElementById("printArea").style.display = "none";
+    }, 100);
+}
+
+// ==================== MANAGE MENU FUNCTIONS ====================
+function openManagePopup() {
+    document.getElementById("managePopup").style.display = "flex";
+}
+
+function closeManagePopup() {
+    document.getElementById("managePopup").style.display = "none";
+    document.getElementById("newName").value = "";
+    document.getElementById("newPrice").value = "";
+    document.getElementById("newImage").value = "";
+    document.getElementById("selectItem").value = "";
+}
+
+async function updateItem() {
+    const id = Number(document.getElementById("selectItem").value);
+    if (!id) {
+        showNotification("Please select an item!", "error");
+        return;
+    }
+    
+    const item = menu.find(x => x.id === id);
+    if (!item) return;
+    
+    const name = document.getElementById("newName").value.trim();
+    const price = document.getElementById("newPrice").value;
+    const image = document.getElementById("newImage").files[0];
+    
+    if (!name && !price) {
+        showNotification("Please enter item name or price to update!", "error");
+        return;
+    }
+    
+    let image_url = item.img;
+    
+    if (image) {
+        image_url = await uploadImage(image);
+    }
+    
+    if (name) item.name = name;
+    if (price) item.price = Number(price);
+    if (image_url) item.img = image_url;
+    
+    try {
+        // Try to update in database
+        const result = await apiRequest(`menu/${id}`, 'PUT', {
+            name: name || item.name,
+            price: parseFloat(price || item.price),
+            image_url: image_url
+        });
+        
+        if (result && result.success) {
+            loadMenu();
+            saveToLocalStorage();
+            showNotification("Item updated in database!", "success");
+        } else {
+            showNotification("Failed to update item in database", "error");
+            // Fallback to local update
+            loadMenu();
+            saveToLocalStorage();
+            showNotification("Item updated locally!", "warning");
+        }
+    } catch (error) {
+        console.error('Update item error:', error);
+        // Fallback to local update
+        loadMenu();
+        saveToLocalStorage();
+        showNotification("Item updated locally!", "warning");
+    }
+}
+
+async function updateGst() {
+    const newRate = Number(document.getElementById("gstRate").value);
+    if (isNaN(newRate) || newRate < 0 || newRate > 30) {
+        showNotification("Please enter a valid GST rate (0-30%)!", "error");
+        return;
+    }
+    
+    gstRate = newRate;
+    
+    try {
+        // Update in database
+        await apiRequest('settings', 'POST', { key: 'gst_rate', value: gstRate.toString() });
+    } catch (error) {
+        console.error('Update GST error:', error);
+    }
+    
+    updateCart();
+    saveToLocalStorage();
+    showNotification(`GST rate updated to ${gstRate}%`);
+}
+
+async function addNewItem() {
+    const name = document.getElementById("newName").value.trim();
+    const price = document.getElementById("newPrice").value;
+    const image = document.getElementById("newImage").files[0];
+    
+    if (!name || !price) {
+        showNotification("Please enter item name and price!", "error");
+        return;
+    }
+    
+    let image_url = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80";
+    
+    if (image) {
+        image_url = await uploadImage(image);
+    }
+    
+    try {
+        const result = await apiRequest('menu', 'POST', {
+            name: name,
+            price: parseFloat(price),
+            image_url: image_url
+        });
+        
+        if (result && result.success) {
+            // Add to local menu array
+            const newItem = {
+                id: result.id,
+                name: name,
+                price: parseFloat(price),
+                img: image_url
+            };
+            
+            menu.push(newItem);
+            loadMenu();
+            saveToLocalStorage(); // Keep local backup
+            
+            showNotification("New item added to database!", "success");
+            closeManagePopup();
+        } else {
+            showNotification("Failed to add item to database", "error");
+            // Fallback to local storage
+            fallbackAddItem(name, price, image_url);
+        }
+    } catch (error) {
+        console.error('Add item error:', error);
+        // Fallback to local storage
+        fallbackAddItem(name, price, image_url);
+    }
+}
+
+function fallbackAddItem(name, price, image_url) {
+    const newId = menu.length > 0 ? Math.max(...menu.map(m => m.id)) + 1 : 1;
+    const newItem = { 
+        id: newId, 
+        name: name, 
+        price: Number(price), 
+        img: image_url
+    };
+    
+    menu.push(newItem);
+    loadMenu();
+    saveToLocalStorage();
+    
+    showNotification("New item added locally!", "warning");
+    closeManagePopup();
+}
+
+// ==================== HELPER FUNCTIONS ====================
+function getDefaultImage(itemName) {
+    // Return appropriate default image based on item name
+    const defaults = {
+        'dos': 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7',
+        'idli': 'https://images.unsplash.com/photo-1633161360123-02d3d7a1d6e5',
+        'chicken': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398',
+        'paneer': 'https://images.unsplash.com/photo-1606491956689-2ea866880c84',
+        'biryani': 'https://images.unsplash.com/photo-1563379091339-03246963d6d6',
+        'naan': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b',
+        'lassi': 'https://images.unsplash.com/photo-1628992682633-bf2d40cb595f',
+        'jamun': 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e'
+    };
+    
+    for (const [key, url] of Object.entries(defaults)) {
+        if (itemName.toLowerCase().includes(key)) {
+            return url + '?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+        }
+    }
+    
+    return 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+}
+
+// Mock image upload function (replace with actual upload)
+async function uploadImage(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            // For demo purposes, we'll use a data URL
+            // In production, upload to server and get URL
+            resolve(e.target.result);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+function showNotification(message, type = "success") {
+    const existing = document.querySelector('.notification');
+    if (existing) existing.remove();
+    
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        background: ${type === 'error' ? 'var(--danger)' : type === 'warning' ? 'var(--warning)' : 'var(--success)'};
+        color: white;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    `;
+    
+    const icon = type === 'error' ? 'fas fa-exclamation-circle' : 
+                 type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle';
+    notification.innerHTML = `<i class="${icon}"></i> ${message}`;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Add CSS for animations
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+
+// ==================== INITIALIZE ====================
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
